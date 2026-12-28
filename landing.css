@@ -1172,6 +1172,13 @@ button {
     width: 100%;
   }
 
+  .glow-btn__inner {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+    border-radius: calc(var(--r-control) - 2px);
+  }
+
   .device-cluster {
     width: 248px;
   }
