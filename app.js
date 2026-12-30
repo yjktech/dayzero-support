@@ -1,3 +1,5 @@
+import { ACCESSIBILITY_LABELS, LANGUAGE_META, LANGUAGE_STORAGE_KEY, normalizeLanguage, resolveLanguage, getAppStoreUrl } from "./locale.js?v=20261230-locale1";
+
 const TRANSLATIONS = {
   ko: {
     skip: "본문으로 건너뛰기",
@@ -273,8 +275,9 @@ let currentLang = "ko";
 let currentScreen = "workout";
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function applyLanguage(lang) {
-  const dict = TRANSLATIONS[lang] || TRANSLATIONS.ko;
+function applyLanguage(requestedLang) {
+  const lang = normalizeLanguage(requestedLang) || "en";
+  const dict = TRANSLATIONS[lang];
   currentLang = lang;
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : lang;
 
@@ -294,6 +297,30 @@ function applyLanguage(lang) {
     btn.setAttribute("aria-pressed", String(active));
   });
 
+  const labels = ACCESSIBILITY_LABELS[lang];
+  [".brand", ".main-nav", ".lang-switch", ".hero-facts", ".stage-tabs", ".watch-trio", ".app-lang-grid"].forEach((selector, index) => {
+    document.querySelector(selector)?.setAttribute("aria-label", labels[index]);
+  });
+  document.querySelector(".brand-icon")?.setAttribute("alt", "DayZero");
+  const imageCaptions = { "iphone_home.png": "cap_home", "iphone_workout.png": "cap_workout", "iphone_calendar.png": "cap_calendar", "iphone_guide.png": "cap_guide", "watch_home.png": "watch_cap_1", "watch_active_set.png": "watch_cap_2", "watch_complete.png": "watch_cap_3", "iphone_inbody.png": "bento_inbody_t" };
+  Object.entries(imageCaptions).forEach(([file, key]) => {
+    document.querySelectorAll('img[src$="/' + file + '"]').forEach((image) => image.setAttribute("alt", "DayZero · " + dict[key]));
+  });
+  document.querySelector(".editorial-photo img")?.setAttribute("alt", labels[7]);
+  const meta = LANGUAGE_META[lang];
+  document.title = meta.title;
+  document.querySelector('meta[name="description"]')?.setAttribute("content", meta.description);
+  document.querySelector('meta[property="og:title"]')?.setAttribute("content", meta.title);
+  document.querySelector('meta[property="og:description"]')?.setAttribute("content", meta.description);
+  document.querySelectorAll("a[data-app-store]").forEach((link) => {
+    link.href = getAppStoreUrl(lang);
+    link.setAttribute("hreflang", meta.html);
+  });
+  document.querySelectorAll('a[href*="dayzero-support/support/"], a[href*="dayzero-support/privacy/"]').forEach((link) => {
+    const url = new URL(link.href);
+    url.searchParams.set("lang", lang);
+    link.href = url.href;
+  });
   updateStageCaption();
 }
 
@@ -322,7 +349,15 @@ function selectScreen(screenKey) {
 }
 
 document.querySelectorAll(".lang-pill, .app-lang-btn").forEach((btn) => {
-  btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+  btn.addEventListener("click", () => {
+    const language = normalizeLanguage(btn.dataset.lang);
+    if (!language) return;
+    applyLanguage(language);
+    try { localStorage.setItem(LANGUAGE_STORAGE_KEY, language); } catch { /* Storage may be disabled. */ }
+    const url = new URL(window.location.href);
+    url.searchParams.set("lang", language);
+    history.replaceState(null, "", url);
+  });
 });
 
 document.querySelectorAll(".stage-tab").forEach((tab) => {
@@ -373,7 +408,14 @@ if (!reducedMotion) {
   });
 }
 
-const queryLang = new URLSearchParams(window.location.search).get("lang");
-if (queryLang && TRANSLATIONS[queryLang]) {
-  applyLanguage(queryLang);
+function selectInitialLanguage() {
+  const queryLanguage = new URLSearchParams(window.location.search).get("lang");
+  let savedLanguage = null;
+  try { savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY); } catch { /* Optional preference only. */ }
+  return resolveLanguage({ queryLanguage, savedLanguage, browserLanguages: navigator.languages?.length ? Array.from(navigator.languages) : [navigator.language] });
 }
+applyLanguage(selectInitialLanguage());
+window.addEventListener("languagechange", () => applyLanguage(selectInitialLanguage()));
+window.addEventListener("storage", (event) => {
+  if (event.key === LANGUAGE_STORAGE_KEY || event.key === null) applyLanguage(selectInitialLanguage());
+});
