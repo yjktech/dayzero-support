@@ -1106,12 +1106,12 @@ button {
   }
 
   .hero-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-8);
   }
 
   .stage-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-8);
   }
 
@@ -1202,7 +1202,7 @@ button {
   }
 
   .bento-card--editorial {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .editorial-photo {
@@ -1251,4 +1251,17 @@ button {
   .ghost-btn {
     transition: none;
   }
+}
+
+/* Keep the rollout status beside the store action on all screen sizes. */
+.hero-store-note { margin: 14px 0 0; max-width: 56ch; color: var(--text-muted, #b4bccb); font-size: 0.875rem; line-height: 1.6; }
+
+.hero-copy, .hero-devices { min-width: 0; }
+
+.stage-tabs, .stage-viewport, .editorial-copy, .editorial-photo, .tab-title { min-width: 0; }
+.launch-copy { min-width: 0; max-width: 100%; }
+.hero-store-note { margin-bottom: 16px; }
+
+@media (max-width: 360px) {
+  .header-inner { flex-wrap: wrap; justify-content: center; gap: 12px; }
 }
