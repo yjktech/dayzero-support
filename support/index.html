@@ -82,7 +82,7 @@
       <p><a href="../privacy/">隱私權政策</a></p>
     </section>
   </main>
-  <footer><div class="wrap footer-inner">© 2026 Yeongju Kim · DayZero</div></footer>
+  <footer><div class="wrap footer-inner"><span>© <span data-copyright-year>2027</span> Yeongju Kim · DayZero</span></div></footer>
   <script>
     const tabs = document.querySelectorAll('.lang-tab');
     const panels = document.querySelectorAll('.lang-panel');
@@ -93,6 +93,7 @@
     tabs.forEach(t => t.addEventListener('click', () => selectLang(t.dataset.lang)));
     const q = new URLSearchParams(location.search).get('lang');
     if (q && ['ja','en','ko','zh'].includes(q)) selectLang(q);
+    document.querySelectorAll('[data-copyright-year]').forEach(el => { el.textContent = String(new Date().getFullYear()); });
   </script>
 </body>
 </html>

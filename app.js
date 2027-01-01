@@ -408,12 +408,20 @@ if (!reducedMotion) {
   });
 }
 
+function updateCopyrightYear() {
+  const year = String(new Date().getFullYear());
+  document.querySelectorAll("[data-copyright-year]").forEach((el) => {
+    el.textContent = year;
+  });
+}
+
 function selectInitialLanguage() {
   const queryLanguage = new URLSearchParams(window.location.search).get("lang");
   let savedLanguage = null;
   try { savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY); } catch { /* Optional preference only. */ }
   return resolveLanguage({ queryLanguage, savedLanguage, browserLanguages: navigator.languages?.length ? Array.from(navigator.languages) : [navigator.language] });
 }
+updateCopyrightYear();
 applyLanguage(selectInitialLanguage());
 window.addEventListener("languagechange", () => applyLanguage(selectInitialLanguage()));
 window.addEventListener("storage", (event) => {
